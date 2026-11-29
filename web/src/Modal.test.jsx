@@ -106,4 +106,17 @@ describe("Real-or-mock modal", () => {
     expect(m).toHaveTextContent(MODE_LINES.mock);
     await waitFor(() => expect(screen.getByTestId("mode-badge")).toBeInTheDocument());
   });
+  it("when /api/info fails the mode is unknown: no modal at all, never a wrong MOCK", async () => {
+    stubFetch({ "GET /api/health": HEALTH, "GET /api/meta": META });
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("mode-badge")).toBeInTheDocument());
+    await new Promise((r) => { setTimeout(r, 50); });
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+  });
+
+  it("REAL names the PingFederate sign-in host too when one is configured (the one extra origin Real may call)", async () => {
+    stubFetch(base({ ...INFO_REAL, real: realView({ signin: { providers: [{ id: "pingone" }, { id: "pingfederate" }] } }) }));
+    render(<App />);
+    expect(await screen.findByTestId("mode-modal")).toHaveTextContent(/and the PingFederate you configured, for sign-in/);
+  });
 });

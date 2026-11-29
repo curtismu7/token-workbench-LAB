@@ -1,6 +1,6 @@
 # MOCK-ONLY hosted build of token-workbench for the SE cluster (rule 18). The SAME image as the standalone, MODE=se-mock.
 # In this mode every live-ish feature is refused (the checker accepts the built-in stub servers only), every visitor gets
-# a private workspace, and the UI shows the "hosted and simulated" banner. No secrets, no tenant ids, no volumes with data.
+# a private workspace, and the UI opens on the HOSTED SIMULATION modal. No secrets, no tenant ids, no volumes with data.
 # The image and the public host below are placeholder tokens that k8s/deploy.sh fills in; nothing here names a real host or registry path.
 apiVersion: apps/v1
 kind: Deployment

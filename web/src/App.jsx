@@ -30,7 +30,7 @@ export const MODE_LINES = {
   mock: "Every authorization server, resource server and token here is a stub in this process on loopback. Nothing real is contacted.",
   hosted: "HOSTED SIMULATION: this is a shared hosted demo. Every stub server, key and token here is simulated and lives in memory in the server, private to your browser tab. Nothing real is contacted and you cannot point it at anything.",
 };
-export const realLine = (origin) => `Decode / Trace and the Profile checker call the configured issuer ${origin || "(not named)"} and nothing else, and the tokens shown are real, raw on purpose: treat this screen as sensitive. The tester and the flow catalog still use the in-process stubs.`;
+export const realLine = (origin, pingfederate = false) => `Decode / Trace and the Profile checker call the configured issuer ${origin || "(not named)"}${pingfederate ? " (and the PingFederate you configured, for sign-in)" : ""} and nothing else, and the tokens shown are real, raw on purpose: treat this screen as sensitive. The tester and the flow catalog still use the in-process stubs.`;
 
 // Real mode on a tab that has no Real version: say so, every time.
 const StubsOnly = () => <p className="callout-text" data-testid="real-note">No Real version of this tab: it always runs against the in-process stubs, so its results are MOCK even while the header says Real.</p>;
@@ -52,7 +52,7 @@ export default function App() {
     else document.documentElement.setAttribute("data-theme", theme);
     safe(() => localStorage.setItem("tw-theme", theme));
   }, [theme]);
-  // The hosted build (MODE=se-mock) says so in /api/meta; the local build does not. The modal waits for it (and for /api/info) so a hosted or Real page never flashes the wrong line.
+  // The hosted build (MODE=se-mock) says so in /api/meta; the local build does not. The modal gets mode={null} (shows nothing) until both have answered, and when /api/info failed (the mode is unknown), so a hosted or Real page never flashes the wrong line.
   useEffect(() => { getMeta().then((m) => setHosted(m?.hosted === true), () => {}).finally(() => setMetaDone(true)); }, []);
   useEffect(() => { getHealth().then(setHealth, () => setHealth({ unreachable: true })); }, []);
   useEffect(() => { getInfo().then(setInfo, () => {}).finally(() => setInfoDone(true)); }, []);
@@ -116,9 +116,8 @@ export default function App() {
         <Story active={tab} />
       </main>
       <ModeModal
-        mode={real && !hosted ? "real" : "mock"}
-        lines={{ mock: hosted ? MODE_LINES.hosted : MODE_LINES.mock, real: realLine(info?.real?.issuerOrigin) }}
-        suppress={!(metaDone && infoDone)}
+        mode={!(metaDone && infoDone) || !info ? null : real && !hosted ? "real" : "mock"}
+        lines={{ mock: hosted ? MODE_LINES.hosted : MODE_LINES.mock, real: realLine(info?.real?.issuerOrigin, (info?.real?.signin?.providers || []).some((p) => p.id === "pingfederate")) }}
         storageKey={hosted ? "tw-mode-hosted" : "tw-mode"}
       />
     </>
