@@ -4,7 +4,7 @@ import React from "react";
 export default function RealStatus({ info }) {
   if (!info || info.hosted || !info.real) return null;
   const r = info.real;
-  if (info.realAvailable) return null; // the Real banner already names the issuer
+  if (info.realAvailable) return null; // the REAL modal already names the issuer
   return (
     <details className="card" data-testid="real-status">
       <summary>Real not configured: Mock only for now. How to turn Real on</summary>
@@ -28,7 +28,7 @@ export default function RealStatus({ info }) {
           </tbody>
         </table>
       </div>
-      <p className="muted small">Real is owner-run: it sends a client_credentials request, a JWKS fetch, introspection and a metadata read to that one issuer, and nothing else.</p>
+      <p className="muted small">Real is owner-run: it sends a client_credentials request, a JWKS fetch, introspection and a metadata read to that one issuer (plus sign-in to your PingFederate, if you configure one), and nothing else.</p>
     </details>
   );
 }
