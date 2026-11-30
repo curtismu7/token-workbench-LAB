@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Json from "./JsonPane.jsx";
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { ArrowNoLabel, EdgeLabels, FitOpen, Passport, PassportActions } from "../diagram-kit/DiagramKit.jsx";
@@ -28,7 +29,7 @@ function Actor({ data }) {
       <Handle id="s" type="source" position={Position.Right} />
       <strong>{data.title}</strong>
       {data.tag && <span>{data.tag}</span>}
-      {data.passport && <Passport p={data.passport} />}
+      {data.passport && <Passport p={data.passport} JsonView={Json} />}
     </div>
   );
 }
@@ -90,11 +91,21 @@ export default function Flows({ theme, announce }) {
 
   // Click a box and it expands in place with its details (the shared diagram kit's Passport, §8c).
   const [open, setOpen] = useState(null);
+  // The run's steps ride on their arrows as the kit's call data: the pop-up shows the step's narrative
+  // and — on an attacker step — the attack outcome. These steps are narrative (no wire transcript), so
+  // the "request"/"response" carry the step's actors-and-label and the attack's verdict reason: real
+  // data this lab holds, never invented wire text. Verdict: an attacker step is deny, the rest ok.
   const graph = useMemo(() => ({
     nodes: START.map((n) => ({ id: n.id, label: ACTORS[n.id], group: n.id === "attacker" ? "attacker" : "actor" })),
-    edges: steps.map((s) => ({ source: s.from, target: s.to, label: `${s.n}. ${s.label}` })),
+    edges: steps.map((s) => ({ id: `e${s.n}`, source: s.from, target: s.to, label: `${s.n}. ${s.label}`, hop: {
+      title: s.label,
+      fact: s.evil ? "attacker step" : "",
+      verdict: s.evil ? "deny" : "ok",
+      request: { from: ACTORS[s.from], to: ACTORS[s.to], label: s.label },
+      response: { outcome: cur?.attack?.outcome ?? "", reason: cur?.attack?.reason ?? "" },
+    } })),
     groups: { actor: { label: "Actor" }, attacker: { label: "Attacker" } },
-  }), [steps]);
+  }), [steps, cur]);
   const passportFor = useMemo(() => (nid) => boxPassport(graph, nid), [graph]);
 
   const done = step >= steps.length && steps.length > 0;
